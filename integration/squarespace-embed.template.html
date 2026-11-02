@@ -1,0 +1,80 @@
+<!-- Replace the three __URL__ values below. Upload both posters to Squarespace first. -->
+<style>
+  .fren-logo-embed { position: relative; width: 100%; aspect-ratio: 2 / 1; overflow: hidden; background: __FREN_BACKGROUND__; isolation: isolate; }
+  .fren-logo-embed .fren-logo-base, .fren-logo-embed picture, .fren-logo-embed iframe { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .fren-logo-embed .fren-logo-base { display: grid; place-items: center; }
+  .fren-logo-embed .fren-logo-base svg { width: 70%; height: 56%; }
+  .fren-logo-embed picture { z-index: 1; pointer-events: none; }
+  .fren-logo-embed picture img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .fren-logo-embed iframe { z-index: 2; border: 0; opacity: 0; pointer-events: none; transition: opacity 220ms ease; }
+  .fren-logo-embed[data-fren-state="ready"] iframe { opacity: 1; pointer-events: auto; }
+  .fren-logo-embed[data-fren-state="error"] iframe { transition: none; }
+  @media (max-width: 700px) { .fren-logo-embed { aspect-ratio: 39 / 50; } }
+  @media (prefers-reduced-motion: reduce) { .fren-logo-embed iframe { transition: none; } }
+</style>
+<div class="fren-logo-embed" role="group" aria-label="FREN" data-fren-state="poster">
+  <div class="fren-logo-base" aria-hidden="true">__FREN_SVG__</div>
+  <picture aria-hidden="true">
+    <source media="(max-width: 700px)" srcset="__POSTER_MOBILE_URL__">
+    <img src="__POSTER_URL__" alt="" width="1800" height="900" loading="eager" fetchpriority="high">
+  </picture>
+  <iframe data-fren-src="__SCENE_URL__" title="FREN interactive tungsten letters" loading="eager" tabindex="-1" inert referrerpolicy="strict-origin-when-cross-origin"></iframe>
+</div>
+<script>
+(() => {
+  const wrapper = document.currentScript.previousElementSibling;
+  const iframe = wrapper.querySelector('iframe');
+  const events = new AbortController();
+  const options = {signal: events.signal};
+  let visible = false;
+  let timedOut = false;
+  let timeout;
+  let sceneUrl;
+  try {
+    sceneUrl = new URL(iframe.dataset.frenSrc);
+    if (!['https:', 'http:'].includes(sceneUrl.protocol)) return;
+  } catch { return; }
+  sceneUrl.searchParams.set('parentOrigin', location.origin);
+  const sendActive = () => iframe.contentWindow?.postMessage({
+    type: 'fren:set-active', version: 1,
+    active: visible && !document.hidden && !timedOut && wrapper.dataset.frenState === 'ready',
+  }, sceneUrl.origin);
+  const fail = () => {
+    timedOut = true;
+    wrapper.dataset.frenState = 'error';
+    iframe.inert = true;
+    iframe.tabIndex = -1;
+    clearTimeout(timeout);
+    sendActive();
+  };
+  window.addEventListener('message', (event) => {
+    if (event.origin !== sceneUrl.origin || event.source !== iframe.contentWindow) return;
+    const data = event.data;
+    if (!data || typeof data !== 'object' || data.version !== 1 || !['fren:ready', 'fren:error'].includes(data.type)) return;
+    if (data.type === 'fren:error') { fail(); return; }
+    if (timedOut) return;
+    clearTimeout(timeout);
+    wrapper.dataset.frenState = 'ready';
+    iframe.inert = false;
+    iframe.tabIndex = 0;
+    sendActive();
+  }, options);
+  const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sendActive(); });
+  observer.observe(wrapper);
+  document.addEventListener('visibilitychange', sendActive, options);
+  iframe.addEventListener('load', sendActive, options);
+  iframe.addEventListener('error', fail, options);
+  const dispose = () => {
+    clearTimeout(timeout);
+    events.abort();
+    observer.disconnect();
+    removal.disconnect();
+  };
+  const removal = new MutationObserver(() => { if (!wrapper.isConnected) dispose(); });
+  removal.observe(document.body, {childList: true, subtree: true});
+  window.addEventListener('pagehide', (event) => { if (!event.persisted) dispose(); }, options);
+  window.addEventListener('pageshow', sendActive, options);
+  timeout = setTimeout(fail, __FREN_TIMEOUT__);
+  iframe.src = sceneUrl.href;
+})();
+</script>
