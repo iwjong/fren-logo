@@ -1,6 +1,6 @@
 # FREN logo
 
-Standalone FREN sculpture for a Squarespace iframe. Four letters float in a black field. Drag a letter to rotate it.
+Four FREN letters float in a black field. Drag a letter to rotate it.
 
 ## Run
 
