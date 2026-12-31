@@ -1,7 +1,8 @@
 export const config = {
   background: '#000000',
   fallbackColor: '#d9dde3',
-  logoUrl: '/assets/fren-logo.svg',
+  // Relative so the scene also loads from a subpath such as GitHub Pages.
+  logoUrl: 'assets/fren-logo.svg',
   framing: { scale: 1.14, marginX: 0.08, marginY: 0.10 },
   geometry: { depthRatio: 0.72, bevelSize: 0.035, bevelThickness: 0.035, bevelSegments: 1, curveSegments: 64 },
   material: { capColor: '#08090b', capRoughness: 0.34, capClearcoat: 0.18, color: '#30343b', roughness: 0.19, iridescence: 0.28, reflectionIntensity: 1.15, exposure: 1, rayStrength: 0.75, dispersion: 0.006 },

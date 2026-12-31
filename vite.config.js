@@ -3,6 +3,7 @@ import { config } from './src/config.js';
 import { inlineLogo } from './scripts/inline-logo.mjs';
 
 export default defineConfig({
+  base: './',
   plugins: [{
     name: 'fren-static-fallback',
     transformIndexHtml(html) {

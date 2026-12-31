@@ -20,6 +20,10 @@ npm run preview
 
 Production files are in `dist/`. Preview: `http://127.0.0.1:4173/`.
 
+## Deploy
+
+Pushing to `main` builds and publishes `dist/` to GitHub Pages: `https://iwjong.github.io/fren-logo/`.
+
 ## Embed
 
 `npm run build` writes `squarespace-embed.html` from `integration/squarespace-embed.template.html`.
